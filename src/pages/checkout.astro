@@ -1,0 +1,118 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Checkout">
+    <h1 class="mb-10">Checkout</h1>
+    <div class="grid md:grid-cols-2 gap-8">
+        <div>
+            <h2 class="mb-6">Shipping Information</h2>
+            <form id="checkout-form" class="space-y-4">
+                <div>
+                    <label for="fullName" class="block mb-2 font-semibold">Full Name</label>
+                    <input type="text" id="fullName" name="fullName" required class="w-full px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg focus:outline-none focus:border-primary" />
+                </div>
+                <div>
+                    <label for="email" class="block mb-2 font-semibold">Email</label>
+                    <input type="email" id="email" name="email" required class="w-full px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg focus:outline-none focus:border-primary" />
+                </div>
+                <div>
+                    <label for="address" class="block mb-2 font-semibold">Address</label>
+                    <input type="text" id="address" name="address" required class="w-full px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg focus:outline-none focus:border-primary" />
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="city" class="block mb-2 font-semibold">City</label>
+                        <input type="text" id="city" name="city" required class="w-full px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg focus:outline-none focus:border-primary" />
+                    </div>
+                    <div>
+                        <label for="zipCode" class="block mb-2 font-semibold">Zip Code</label>
+                        <input type="text" id="zipCode" name="zipCode" required class="w-full px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg focus:outline-none focus:border-primary" />
+                    </div>
+                </div>
+                <div>
+                    <label for="country" class="block mb-2 font-semibold">Country</label>
+                    <input type="text" id="country" name="country" required class="w-full px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg focus:outline-none focus:border-primary" />
+                </div>
+            </form>
+        </div>
+
+        <div>
+            <h2 class="mb-6">Order Summary</h2>
+            <div id="order-summary" class="space-y-4 mb-6"></div>
+            <div class="border-t border-gray-600 pt-4 space-y-2">
+                <div class="flex justify-between">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">$0.00</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Shipping:</span>
+                    <span id="shipping">$5.00</span>
+                </div>
+                <div class="flex justify-between text-xl font-bold">
+                    <span>Total:</span>
+                    <span id="total">$0.00</span>
+                </div>
+            </div>
+            <button type="submit" form="checkout-form" class="btn btn-lg w-full mt-6">
+                Proceed to Payment
+            </button>
+        </div>
+    </div>
+</Layout>
+
+<script>
+    interface CartItem {
+        id: string;
+        name: string;
+        price: number;
+        quantity: number;
+    }
+
+    function getCart(): CartItem[] {
+        const cart = localStorage.getItem('cart');
+        return cart ? JSON.parse(cart) : [];
+    }
+
+    function renderOrderSummary() {
+        const cart = getCart();
+        const orderSummary = document.getElementById('order-summary');
+        const subtotalElement = document.getElementById('subtotal');
+        const totalElement = document.getElementById('total');
+        const shippingCost = 5.00;
+
+        if (!orderSummary || !subtotalElement || !totalElement) return;
+
+        if (cart.length === 0) {
+            window.location.href = '/cart';
+            return;
+        }
+
+        orderSummary.innerHTML = cart.map(item => `
+            <div class="flex justify-between p-3 bg-gray-800 rounded">
+                <div>
+                    <div class="font-semibold">${item.name}</div>
+                    <div class="text-sm text-gray-400">Qty: ${item.quantity}</div>
+                </div>
+                <div class="font-semibold">$${(item.price * item.quantity).toFixed(2)}</div>
+            </div>
+        `).join('');
+
+        const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        subtotalElement.textContent = `$${subtotal.toFixed(2)}`;
+        totalElement.textContent = `$${(subtotal + shippingCost).toFixed(2)}`;
+    }
+
+    document.getElementById('checkout-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const form = e.target as HTMLFormElement;
+        const formData = new FormData(form);
+        const shippingInfo = Object.fromEntries(formData.entries());
+        
+        localStorage.setItem('shippingInfo', JSON.stringify(shippingInfo));
+        window.location.href = '/payment';
+    });
+
+    renderOrderSummary();
+</script>

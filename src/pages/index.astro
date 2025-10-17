@@ -1,21 +1,95 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ContextAlert from '../components/ContextAlert.astro';
-import Markdown from '../components/Markdown.astro';
 
-const explainer = `
-An Astro website can go way beyond static pages - on the right platform.
-
-Netlify supports not only [Streaming SSR](https://docs.astro.build/en/guides/server-side-rendering/#html-streaming) and fast [Edge Middleware](https://docs.astro.build/en/guides/middleware/), but also [on-demand revalidation](https://www.netlify.com/blog/cache-tags-and-purge-api-on-netlify/) and [stale-while-revalidate](https://www.netlify.com/blog/swr-and-fine-grained-cache-control/). 
-Any page or data can be rebuilt only when needed, without site visitors ever getting a performance hit.
-`;
+const products = [
+    { id: '1', name: 'Rainbow Star Magnet', price: 12.99, image: '🌈' },
+    { id: '2', name: 'Coffee Cup Magnet', price: 9.99, image: '☕' },
+    { id: '3', name: 'Pizza Slice Magnet', price: 11.99, image: '🍕' },
+    { id: '4', name: 'Cactus Magnet', price: 10.99, image: '🌵' },
+    { id: '5', name: 'Rocket Ship Magnet', price: 14.99, image: '🚀' },
+    { id: '6', name: 'Music Note Magnet', price: 8.99, image: '🎵' },
+    { id: '7', name: 'Heart Magnet', price: 9.99, image: '❤️' },
+    { id: '8', name: 'Moon & Stars Magnet', price: 13.99, image: '🌙' }
+];
 ---
 
-<Layout title="Welcome to Astro.">
-    <ContextAlert class="mb-8" />
-    <h1 class="mb-10">Netlify Platform Starter for Astro</h1>
-    <Markdown content={explainer} class="mb-10 text-lg" />
-    <p>
-        <a href="https://docs.netlify.com/frameworks/astro/" class="btn btn-lg sm:min-w-64">Read the Docs</a>
+<Layout title="Fridge Magnets - Unique & Creative Magnets">
+    <h1 class="mb-6">Welcome to Fridge Magnets!</h1>
+    <p class="text-lg mb-10 text-gray-300">
+        Discover our unique collection of handcrafted fridge magnets. Perfect for decorating your kitchen or giving as gifts!
     </p>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+        {products.map((product) => (
+            <div class="bg-gray-800 rounded-lg p-6 flex flex-col items-center text-center hover:bg-gray-750 transition-colors">
+                <div class="text-6xl mb-4">{product.image}</div>
+                <h3 class="font-bold text-lg mb-2">{product.name}</h3>
+                <p class="text-primary text-xl font-bold mb-4">${product.price.toFixed(2)}</p>
+                <button 
+                    class="btn w-full add-to-cart-btn" 
+                    data-id={product.id}
+                    data-name={product.name}
+                    data-price={product.price}
+                >
+                    Add to Cart
+                </button>
+            </div>
+        ))}
+    </div>
+
+    <div id="toast" class="fixed bottom-4 right-4 bg-primary text-primary-content px-6 py-3 rounded-lg shadow-lg transform translate-y-32 transition-transform duration-300">
+        Added to cart!
+    </div>
 </Layout>
+
+<script>
+    interface CartItem {
+        id: string;
+        name: string;
+        price: number;
+        quantity: number;
+    }
+
+    function getCart(): CartItem[] {
+        const cart = localStorage.getItem('cart');
+        return cart ? JSON.parse(cart) : [];
+    }
+
+    function saveCart(cart: CartItem[]) {
+        localStorage.setItem('cart', JSON.stringify(cart));
+    }
+
+    function addToCart(id: string, name: string, price: number) {
+        const cart = getCart();
+        const existingItem = cart.find(item => item.id === id);
+
+        if (existingItem) {
+            existingItem.quantity += 1;
+        } else {
+            cart.push({ id, name, price, quantity: 1 });
+        }
+
+        saveCart(cart);
+        showToast();
+    }
+
+    function showToast() {
+        const toast = document.getElementById('toast');
+        if (toast) {
+            toast.style.transform = 'translateY(0)';
+            setTimeout(() => {
+                toast.style.transform = 'translateY(8rem)';
+            }, 2000);
+        }
+    }
+
+    document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+        button.addEventListener('click', (e) => {
+            const target = e.target as HTMLElement;
+            const id = target.dataset.id!;
+            const name = target.dataset.name!;
+            const price = parseFloat(target.dataset.price!);
+            addToCart(id, name, price);
+        });
+    });
+</script>
